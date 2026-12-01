@@ -8,14 +8,14 @@
 
 The **Piloterr Argos Scraper API** lets you extract public data from Argos as **clean, structured JSON** — no proxies, headless browsers or HTML parsing to maintain. Endpoints available in production:
 
-- **Argos Product API** — Argos Product API: one UK product by id or URL.
+- **Argos Product API** — Read one Argos UK product.
 - **Argos Search API** — Search the Argos UK catalogue by keyword and page the results.
 
 Use it for price monitoring, assortment tracking, competitor analysis, product research or catalog enrichment.
 
 | Endpoint | Path | Credits | What you get |
 |---|---|---|---|
-| [Argos Product API](#argos-product-api) | `/v2/argos/product` | 2 | Argos Product API |
+| [Argos Product API](#argos-product-api) | `/v2/argos/product` | 2 | Read one Argos UK product. Pass the numeric product id in query, or the product URL. You get the price in pounds, brand, rating, and images. |
 | [Argos Search API](#argos-search-api) | `/v2/argos/search` | 2 | Search the Argos UK catalogue by keyword and page the results. Prices are in pounds. A one-word query that Argos turns into a brand page with no product cards returns no results. |
 
 ## Table of contents
@@ -47,7 +47,7 @@ pip install requests        # Python
 
 ## Argos Product API
 
-Argos Product API: one UK product by id or URL. Browser rendering (2 credits).
+Read one Argos UK product. Pass the numeric product id in query, or the product URL. You get the price in pounds, brand, rating, and images.
 
 `GET | POST https://api.piloterr.com/v2/argos/product` · **2 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
@@ -56,7 +56,7 @@ Argos Product API: one UK product by id or URL. Browser rendering (2 credits).
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `query` | string | ✅ | Argos product id or product URL. |
-| `return_page_source` | boolean | — | When true, return raw HTML. |
+| `return_page_source` | boolean | — | When true, return raw HTML as {"result": "..."}. |
 
 ### Python example
 
@@ -86,12 +86,20 @@ type ArgosProduct = {
   id?: string;
   url?: string;
   brand?: string;
+  image?: string;
   price?: number;
   title?: string;
+  images?: string[];
   rating?: number;
   seller?: string;
   currency?: string;
   condition?: string;
+  highlights?: string[];
+  breadcrumbs?: {
+    url?: string;
+    name?: string;
+  }[];
+  description?: string;
   review_count?: number;
   price_display?: string;
   shipping_price?: number;
@@ -132,12 +140,32 @@ Example response from the API reference, abridged — real values depend on the 
   "id": "9637285",
   "url": "https://www.argos.co.uk/product/9637285",
   "brand": "Lenovo",
+  "image": "https://media.4rgos.it/i/Argos/9637285_R_Z001A",
   "price": 369,
   "title": "Lenovo IdeaPad Slim3 15in 4GB 128GB Laptop",
+  "images": [
+    "https://media.4rgos.it/i/Argos/9637285_R_Z001A",
+    "https://media.4rgos.it/i/Argos/9637285_R_Z002A"
+  ],
   "rating": 4.67,
   "seller": "example",
   "currency": "GBP",
   "condition": "new",
+  "highlights": [
+    "This product is supplied without a charging adaptor.",
+    "This product supports PD fast charging (harmonised fast charging)."
+  ],
+  "breadcrumbs": [
+    {
+      "url": "https://www.argos.co.uk/browse/technology/c:29949/",
+      "name": "Technology"
+    },
+    {
+      "url": "https://www.argos.co.uk/browse/technology/laptops-and-pcs/c:29953/",
+      "name": "Laptops and PCs"
+    }
+  ],
+  "description": "This product is supplied without a charging adaptor.; This product supports PD fast charging (harmonised fast charging).; The required ou…",
   "review_count": 3,
   "price_display": "£369.00",
   "shipping_price": 4.95
@@ -151,12 +179,19 @@ Example response from the API reference, abridged — real values depend on the 
 | `id` | string |  |
 | `url` | string |  |
 | `brand` | string |  |
+| `image` | string |  |
 | `price` | integer |  |
 | `title` | string |  |
+| `images` | string[] |  |
 | `rating` | number |  |
 | `seller` | string |  |
 | `currency` | string |  |
 | `condition` | string |  |
+| `highlights` | string[] |  |
+| `breadcrumbs[]` | object[] |  |
+| `breadcrumbs[].url` | string |  |
+| `breadcrumbs[].name` | string |  |
+| `description` | string |  |
 | `review_count` | integer |  |
 | `price_display` | string |  |
 | `shipping_price` | number |  |
@@ -348,7 +383,7 @@ Credits per call: `/v2/argos/product` **2**, `/v2/argos/search` **2**. See the [
 
 ### What data does the Argos API return?
 
-Each endpoint returns structured JSON: **Argos Product** — `id`, `url`, `brand`, `price`, `title`, `rating`; **Argos Search** — `results[]`, `results[].id`, `results[].url`, `results[].image`, `results[].price`, `results[].title`.
+Each endpoint returns structured JSON: **Argos Product** — `id`, `url`, `brand`, `image`, `price`, `title`; **Argos Search** — `results[]`, `results[].id`, `results[].url`, `results[].image`, `results[].price`, `results[].title`.
 
 ### How do I paginate Argos results?
 
@@ -383,9 +418,9 @@ Use Piloterr from your own language with a typed client:
 - [Jobs Scraper API](https://github.com/piloterr/jobs-scraper)
 - [About You Scraper API](https://github.com/piloterr/aboutyou-scraper)
 - [Action Scraper API](https://github.com/piloterr/action-scraper)
+- [Adidas Scraper API](https://github.com/piloterr/adidas-scraper)
+- [Aeromotors Scraper API](https://github.com/piloterr/aeromotors-scraper)
 - [Aldi Scraper API](https://github.com/piloterr/aldi-scraper)
-- [Alibaba Scraper API](https://github.com/piloterr/alibaba-scraper)
-- [AliExpress Scraper API](https://github.com/piloterr/aliexpress-scraper)
 - [All Piloterr scrapers on GitHub](https://github.com/piloterr)
 
 ## Support
