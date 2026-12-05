@@ -329,7 +329,7 @@ Example response from the API reference, abridged — real values depend on the 
 | `results[].delivery` | string |  |
 | `results[].review_count` | integer |  |
 | `results[].price_display` | string |  |
-| `results[].special_offer` | object |  |
+| `results[].special_offer` | null |  |
 | `pagination` | object |  |
 | `pagination.next` | string |  |
 | `pagination.page` | integer |  |
