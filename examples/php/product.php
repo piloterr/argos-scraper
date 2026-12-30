@@ -3,7 +3,7 @@
 // Usage: PILOTERR_API_KEY=your-key php product.php
 
 $params = http_build_query([
-    'query' => 'https://www.argos.co.uk/product/9637285',
+    'query' => '9637285',
 ]);
 
 $ch = curl_init('https://api.piloterr.com/v2/argos/product?' . $params);

@@ -2,7 +2,7 @@
 // Usage: PILOTERR_API_KEY=your-key node product.mjs
 
 const params = new URLSearchParams({
-  "query": "https://www.argos.co.uk/product/9637285",
+  "query": "9637285",
 });
 
 const response = await fetch(`https://api.piloterr.com/v2/argos/product?${params}`, {

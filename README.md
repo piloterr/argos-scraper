@@ -1,22 +1,22 @@
 <p align="center">
-  <a href="https://www.piloterr.com"><img src="images/banner.png" alt="Argos Scraper API by Piloterr – scrape Argos data as JSON" width="100%"></a>
+  <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=argos-scraper"><img src="images/banner.png" alt="Argos Scraper API by Piloterr – scrape Argos data as JSON" width="100%"></a>
 </p>
 
 # Argos Scraper API
 
-[![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/CFj3ph8aHU) [![Get API key](https://img.shields.io/badge/Piloterr-Get%20a%20free%20API%20key-111827)](https://app.piloterr.com) [![API docs](https://img.shields.io/badge/Docs-OpenAPI-0EA5E9)](https://app.piloterr.com/openapi) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/CFj3ph8aHU) [![Get API key](https://img.shields.io/badge/Piloterr-Get%20a%20free%20API%20key-111827)](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=argos-scraper) [![API docs](https://img.shields.io/badge/Docs-OpenAPI-0EA5E9)](https://app.piloterr.com/openapi) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 The **Piloterr Argos Scraper API** lets you extract public data from Argos as **clean, structured JSON** — no proxies, headless browsers or HTML parsing to maintain. Endpoints available in production:
 
-- **Argos Product API** — Read one Argos UK product.
-- **Argos Search API** — Search the Argos UK catalogue by keyword and page the results.
+- **Argos Product API** — Read one Argos UK product by id or URL: price in pounds, brand, rating, images, highlights and breadcrumbs.
+- **Argos Search API** — Search the Argos UK shop by keyword or URL and get products with prices in pounds, ratings and pages.
 
 Use it for price monitoring, assortment tracking, competitor analysis, product research or catalog enrichment.
 
 | Endpoint | Path | Credits | What you get |
 |---|---|---|---|
-| [Argos Product API](#argos-product-api) | `/v2/argos/product` | 200 | Read one Argos UK product. Pass the numeric product id in query, or the product URL. You get the price in pounds, brand, rating, and images. |
-| [Argos Search API](#argos-search-api) | `/v2/argos/search` | 200 | Search the Argos UK catalogue by keyword and page the results. Prices are in pounds. A one-word query that Argos turns into a brand page with no product cards returns no results. |
+| [Argos Product API](#argos-product-api) | `/v2/argos/product` | 200 | Read one Argos UK product by id or URL |
+| [Argos Search API](#argos-search-api) | `/v2/argos/search` | 200 | Search the Argos UK shop by keyword or URL and get products with prices in pounds, ratings and pages. |
 
 ## Table of contents
 
@@ -33,7 +33,7 @@ Use it for price monitoring, assortment tracking, competitor analysis, product r
 
 ## How it works
 
-1. **Create a free Piloterr account** and copy your API key from the [dashboard](https://app.piloterr.com).
+1. **Create a free Piloterr account** and copy your API key from the [dashboard](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=argos-scraper).
 2. **Send a `GET` (or `POST`) request** to `https://api.piloterr.com/v2/...` with the header `x-api-key: YOUR_API_KEY`.
 3. **Receive structured JSON** — Piloterr handles rendering, proxies, retries and parsing.
 
@@ -47,7 +47,7 @@ pip install requests        # Python
 
 ## Argos Product API
 
-Read one Argos UK product. Pass the numeric product id in query, or the product URL. You get the price in pounds, brand, rating, and images.
+Read one Argos UK product by id or URL: price in pounds, brand, rating, images, highlights and breadcrumbs.
 
 `GET | POST https://api.piloterr.com/v2/argos/product` · **200 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
@@ -55,8 +55,8 @@ Read one Argos UK product. Pass the numeric product id in query, or the product 
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `query` | string | ✅ | Argos product id or product URL. |
-| `return_page_source` | boolean | — | When true, return raw HTML as {"result": "..."}. |
+| `query` | string | ✅ | Argos product id (5 to 10 digits) or product URL. |
+| `return_page_source` | boolean | — | When true, returns the page HTML in result instead of parsed JSON. Default false. |
 
 ### Python example
 
@@ -69,7 +69,7 @@ response = requests.get(
     "https://api.piloterr.com/v2/argos/product",
     headers={"x-api-key": os.environ["PILOTERR_API_KEY"]},
     params={
-        "query": "https://www.argos.co.uk/product/9637285",
+        "query": "9637285",
     },
     timeout=120,
 )
@@ -106,7 +106,7 @@ type ArgosProduct = {
 };
 
 const params = new URLSearchParams({
-  "query": "https://www.argos.co.uk/product/9637285",
+  "query": "9637285",
 });
 
 const response = await fetch(`https://api.piloterr.com/v2/argos/product?${params}`, {
@@ -127,7 +127,7 @@ POST https://api.piloterr.com/v2/argos/product
 x-api-key: YOUR_API_KEY
 Content-Type: application/json
 
-{"query": "https://www.argos.co.uk/product/9637285"}
+{"query": "9637285"}
 ```
 </details>
 
@@ -176,29 +176,29 @@ Example response from the API reference, abridged — real values depend on the 
 
 | Field | Type | Description |
 |---|---|---|
-| `id` | string |  |
-| `url` | string |  |
-| `brand` | string |  |
-| `image` | string |  |
-| `price` | integer |  |
-| `title` | string |  |
-| `images` | string[] |  |
-| `rating` | number |  |
-| `seller` | string |  |
-| `currency` | string |  |
-| `condition` | string |  |
-| `highlights` | string[] |  |
-| `breadcrumbs[]` | object[] |  |
+| `id` | string | Argos product id. |
+| `url` | string | Product page URL. |
+| `brand` | string | Brand name, or null. |
+| `image` | string | Main image URL, or null. |
+| `price` | integer | Current price in pounds. |
+| `title` | string | Product title. |
+| `images` | string[] | All photo URLs of the product gallery, or an empty list. |
+| `rating` | number | Average rating, or null. |
+| `seller` | string | Seller named by the page, or null. |
+| `currency` | string | Currency code of the price. |
+| `condition` | string | new, used, refurbished, damaged or null. |
+| `highlights` | string[] | Bullet points of the description block. |
+| `breadcrumbs[]` | object[] | Category path: name and url, the url can be null. |
 | `breadcrumbs[].url` | string |  |
 | `breadcrumbs[].name` | string |  |
-| `description` | string |  |
-| `review_count` | integer |  |
-| `price_display` | string |  |
-| `shipping_price` | number |  |
+| `description` | string | Product description, or null. |
+| `review_count` | integer | Number of reviews, or null. |
+| `price_display` | string | Price as shown, for example £369.00. |
+| `shipping_price` | number | Delivery price in pounds, or null. |
 
 ## Argos Search API
 
-Search the Argos UK catalogue by keyword and page the results. Prices are in pounds. A one-word query that Argos turns into a brand page with no product cards returns no results.
+Search the Argos UK shop by keyword or URL and get products with prices in pounds, ratings and pages.
 
 `GET | POST https://api.piloterr.com/v2/argos/search` · **200 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
@@ -207,8 +207,8 @@ Search the Argos UK catalogue by keyword and page the results. Prices are in pou
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `query` | string | ✅ | Keyword or Argos UK search URL. |
-| `page` | number | — | Page number from 1. |
-| `return_page_source` | boolean | — | When true, return raw HTML as {"result": "..."}. |
+| `page` | number | — | Page number, from 1. |
+| `return_page_source` | boolean | — | When true, the response is the raw HTML in a result field. |
 
 ### Python example
 
@@ -318,7 +318,7 @@ Example response from the API reference, abridged — real values depend on the 
 
 | Field | Type | Description |
 |---|---|---|
-| `results[]` | object[] |  |
+| `results[]` | object[] | Products: id, title, url, image, price, price_display, currency, rating, review_count, delivery, special_offer. |
 | `results[].id` | string |  |
 | `results[].url` | string |  |
 | `results[].image` | string |  |
@@ -330,7 +330,7 @@ Example response from the API reference, abridged — real values depend on the 
 | `results[].review_count` | integer |  |
 | `results[].price_display` | string |  |
 | `results[].special_offer` | null |  |
-| `pagination` | object |  |
+| `pagination` | object | page, per_page, total_results, total_pages and next, the URL of the next page or null. |
 | `pagination.next` | string |  |
 | `pagination.page` | integer |  |
 | `pagination.per_page` | integer |  |
@@ -364,7 +364,7 @@ Ready-to-run examples live in the [`examples/`](examples) folder. Each one reads
 - **No infrastructure** — no proxies, headless browsers or CAPTCHA solving to run yourself.
 - **Structured JSON** — stable, documented fields instead of brittle HTML selectors.
 - **Pay per request** — transparent credit cost per endpoint, failed requests are retried for you.
-- **One API key, hundreds of sources** — Argos plus many other e-commerce, search and company data endpoints in the [Piloterr library](https://www.piloterr.com/library).
+- **One API key, hundreds of sources** — Argos plus many other e-commerce, search and company data endpoints in the [Piloterr library](https://www.piloterr.com/library?utm_source=github&utm_medium=referral&utm_campaign=argos-scraper).
 - **Any language** — plain HTTPS + JSON, with examples for Python, TypeScript, cURL, PHP, C#, Go, Java, Ruby and Node.js.
 - **Run it over a list** — [Piloterr Dataflow](https://github.com/piloterr/dataflow) calls this API for every row of a CSV or a list, once or on a schedule, and returns the results as a file, an alert or a webhook.
 
@@ -380,7 +380,7 @@ No. Piloterr handles rendering, proxy rotation and retries on its side. You only
 
 ### How much does a request cost?
 
-Credits per call: `/v2/argos/product` **200**, `/v2/argos/search` **200**. See the [Piloterr website](https://www.piloterr.com) for plans.
+Credits per call: `/v2/argos/product` **200**, `/v2/argos/search` **200**. See the [Piloterr website](https://www.piloterr.com?utm_source=github&utm_medium=referral&utm_campaign=argos-scraper) for plans.
 
 ### What data does the Argos API return?
 
@@ -427,20 +427,20 @@ Use Piloterr from your own language with a typed client:
 ## Support
 
 - 💬 Join the [Piloterr Discord](https://discord.gg/CFj3ph8aHU) to ask questions and share what you build.
-- 📚 Browse the [API reference (OpenAPI)](https://app.piloterr.com/openapi) and the [Piloterr library](https://www.piloterr.com/library).
-- 🔑 [Get your API key](https://app.piloterr.com).
+- 📚 Browse the [API reference (OpenAPI)](https://app.piloterr.com/openapi) and the [Piloterr library](https://www.piloterr.com/library?utm_source=github&utm_medium=referral&utm_campaign=argos-scraper).
+- 🔑 [Get your API key](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=argos-scraper).
 
 ---
 
 <p align="center">
-  <a href="https://www.piloterr.com">
+  <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=argos-scraper">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="images/logo-dark.svg">
       <img src="images/logo.svg" alt="Piloterr" height="32">
     </picture>
   </a>
   <br>
-  <sub>Built by <a href="https://www.piloterr.com">Piloterr</a> — web scraping APIs for e-commerce, search, real estate and more, one API key.</sub>
+  <sub>Built by <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=argos-scraper">Piloterr</a> — web scraping APIs for e-commerce, search, real estate and more, one API key.</sub>
 </p>
 
 <sub>Argos is a trademark of its respective owner. This repository is not affiliated with or endorsed by Argos. Examples are released under the MIT license.</sub>

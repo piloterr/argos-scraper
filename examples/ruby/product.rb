@@ -5,7 +5,7 @@ require "net/http"
 require "uri"
 
 uri = URI("https://api.piloterr.com/v2/argos/product")
-uri.query = URI.encode_www_form('query' => 'https://www.argos.co.uk/product/9637285')
+uri.query = URI.encode_www_form('query' => '9637285')
 
 request = Net::HTTP::Get.new(uri)
 request["x-api-key"] = ENV.fetch("PILOTERR_API_KEY")
